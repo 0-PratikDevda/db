@@ -1,0 +1,89 @@
+Practical 5: Apache Spark Error Handling and Data Recovery
+Aim: To write a PySpark program for error handling and data recovery by cleaning invalid data and replacing missing values.
+
+Step 0: Open a New Terminal
+cd ~
+source ~/.bashrc
+
+Step 1: Check Java
+java -version
+
+If Java is not installed:
+sudo apt update
+sudo apt install openjdk-11-jdk -y
+
+Step 2: Check Spark
+echo $SPARK_HOME
+spark-submit --version
+
+If Spark is not installed or $SPARK_HOME is empty, 
+perform Practical 4 (Spark Installation) first.
+
+Step 3: Activate Spark Environment (If Created)
+If you created a virtual environment during Spark installation:
+
+> source spark_env/bin/activate
+
+Otherwise, skip this step.
+
+Step 4: Start PySpark
+> pyspark
+
+Expected:
+SparkSession available as 'spark'
+
+Step 5: Create Sample Data (Invalid Values)
+data = [
+    ("Alice", 25),
+    ("Bob", "thirty"),
+    ("Charlie", 35),
+    ("David", None)
+]
+columns = ["Name", "Age"]
+df = spark.createDataFrame(data, columns)
+df.show()
+
+Step 6: Handle Errors (Data Cleaning)
+Safely convert the Age column to integer and remove invalid records.
+
+from pyspark.sql.functions import col
+df_clean = df.filter(
+    col("Age").cast("int").isNotNull()
+)
+df_clean.show()
+
+
+Step 7: Error Handling Using Try-Except
+Create a safe conversion function.
+
+def safe_convert(x):
+    try:
+        return int(x)
+    except:
+        return None
+
+rdd = df.rdd
+processed_rdd = rdd.map(
+    lambda row: (row["Name"], safe_convert(row["Age"]))
+)
+df_processed = processed_rdd.toDF(["Name", "Age"])
+df_processed.show()
+
+
+Step 8: Data Recovery (Handling Missing Values)
+Replace null values with 0.
+
+df_final = df_processed.fillna({"Age":0})
+df_final.show()
+
+Step 9: Exit Spark
+exit()
+
+
+
+
+
+
+
+
+

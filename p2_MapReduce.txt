@@ -1,0 +1,228 @@
+Prac 2: Implementing map reduce program for word count problem
+
+cd ~
+source ~/.bashrc
+
+java -version
+If Java is not installed:
+sudo apt update
+sudo apt install openjdk-11-jdk -y
+
+Step 2: Check Hadoop
+hadoop version
+
+If you get:
+command not found
+➡ Perform Practical 1 (Hadoop Installation) first.
+
+Step 3: Start Hadoop
+Check whether Hadoop is already running:
+
+jps
+
+If NameNode, DataNode, ResourceManager, and NodeManager are not running, then:
+If this is the first time only:
+
+>hdfs namenode -format
+
+Start Hadoop:
+
+>start-dfs.sh
+start-yarn.sh
+
+Verify:
+>jps
+
+Expected:
+NameNode
+DataNode
+SecondaryNameNode
+ResourceManager
+NodeManager
+
+Note: Do not run hdfs namenode -format every time. Format the NameNode only once during the initial Hadoop setup. Running it again after you've stored data in HDFS will erase the existing HDFS metadata.
+
+Step 4: Create Input File
+nano input.txt
+
+Example:
+Hello Hadoop
+Hello Big Data
+Hadoop is powerful
+
+Save and exit.
+
+Step 5: Upload File to HDFS
+
+Create the input directory if it doesn't already exist:
+hdfs dfs -mkdir -p /input
+
+Upload the file:
+hdfs dfs -put -f input.txt /input
+
+Step 6: Verify Input
+hdfs dfs -cat /input/input.txt
+
+Expected:
+
+Hello Hadoop
+Hello Big Data
+Hadoop is powerful
+
+Step 7: Create Mapper Program
+nano mapper.py
+import sys
+
+for line in sys.stdin:
+    words = line.strip().split()
+    for word in words:
+        print(f"{word.lower()}\t1")
+
+Save.
+Using word.lower() ensures that Hello and hello are counted as the same word.
+
+
+Step 8: Create Reducer Program
+nano reducer.py
+import sys
+
+current_word = None
+current_count = 0
+
+for line in sys.stdin:
+    word, count = line.strip().split("\t")
+    count = int(count)
+
+    if word == current_word:
+        current_count += count
+    else:
+        if current_word:
+            print(f"{current_word}\t{current_count}")
+        current_word = word
+        current_count = count
+
+if current_word:
+    print(f"{current_word}\t{current_count}")
+
+Step 9: Give Execute Permission
+chmod +x mapper.py reducer.py
+Step 10: Run Hadoop Streaming Job
+
+Delete the old output directory if it exists:
+hdfs dfs -rm -r -skipTrash /output
+
+Run the job:
+
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-3.3.6.jar \
+-files mapper.py,reducer.py \
+-input /input/input.txt \
+-output /output \
+-mapper "python3 mapper.py" \
+-reducer "python3 reducer.py"
+
+
+Step 11: View Output
+hdfs dfs -ls /output
+hdfs dfs -cat /output/part-00000
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Step 1: Start Hadoop
+hadoop namenode -format
+start-dfs.sh
+start-yarn.sh
+
+Step 2: Create Input File
+nano input.txt
+Example content:
+Hello Hadoop
+Hello Big Data
+Hadoop is powerful
+
+Step 3: Upload File to HDFS
+hdfs dfs -mkdir /input
+hdfs dfs -put input.txt /input
+
+Step 4: Verify Input
+hdfs dfs -cat /input/input.txt
+
+Step 5: Create Mapper Program
+nano mapper.py
+
+import sys
+
+for line in sys.stdin:
+    words = line.strip().split()
+    for word in words:
+        print(f"{word}\t1")
+
+
+Step 6: Create Reducer Program
+nano reducer.py
+
+import sys
+
+current_word = None
+current_count = 0
+
+for line in sys.stdin:
+    word, count = line.strip().split("\t")
+    count = int(count)
+
+    if word == current_word:
+        current_count += count
+    else:
+        if current_word:
+            print(f"{current_word}\t{current_count}")
+        current_word = word
+        current_count = count
+
+if current_word:
+    print(f"{current_word}\t{current_count}")
+
+
+Step 7: Give Execute Permission
+chmod +x mapper.py reducer.py
+
+Step 8: Run Hadoop Streaming Job
+
+Delete old output if it exists:
+
+hdfs dfs -rm -r /output
+
+Run:
+
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-3.3.6.jar \
+-files mapper.py,reducer.py \
+-input /input/input.txt \
+-output /output \
+-mapper "python3 mapper.py" \
+-reducer "python3 reducer.py"
+
+Step 8: View Output
+hdfs dfs -ls /output
+hdfs dfs -cat /output/part-00000
+
+Expected Output
+big      1
+data     1
+hadoop   1
+hello    3
+world    1
+
+
+
+

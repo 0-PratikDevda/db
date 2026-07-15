@@ -1,0 +1,100 @@
+Practical 6: Apache Spark Streaming
+
+Step 1: Check Java
+java -version
+
+If Java is not installed:
+sudo apt update
+sudo apt install openjdk-11-jdk -y
+
+Step 2: Check Spark
+echo $SPARK_HOME
+spark-submit --version
+If Spark is not installed, perform Practical 4 (Spark Installation) first.
+
+Step 3: Create Input Folder
+mkdir -p ~/stream_data
+
+Verify:
+ls ~/stream_data
+
+Step 4: Create Python File
+nano streaming_app.py
+
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import explode, split
+
+# Create Spark Session
+spark = SparkSession.builder \
+    .appName("StreamingWordCount") \
+    .getOrCreate()
+
+spark.sparkContext.setLogLevel("ERROR")
+
+# Read streaming data
+df = spark.readStream \
+    .format("text") \
+    .load("stream_data")
+
+# Split words
+words = df.select(
+    explode(split(df.value, " ")).alias("word")
+)
+
+# Count words
+word_counts = words.groupBy("word").count()
+
+# Output to console
+query = word_counts.writeStream \
+    .outputMode("complete") \
+    .format("console") \
+    .start()
+
+# Keep Streaming
+query.awaitTermination()
+
+Step 5: Run the Program
+$SPARK_HOME/bin/spark-submit streaming_app.py
+
+The program will wait for new files.
+
+Step 6: Send Streaming Data
+Open another terminal.
+
+cd ~
+source ~/.bashrc
+
+Create the first file:
+echo "hello spark streaming" > ~/stream_data/file1.txt
+
+Wait a few seconds.
+
+Create the second file:
+echo "hello big data spark" > ~/stream_data/file2.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

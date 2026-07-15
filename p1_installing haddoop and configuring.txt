@@ -1,0 +1,227 @@
+Practical 1: Installing and Setting Environment Variables for Apache Hadoop
+
+Step 1: Install WSL (Windows)
+wsl --install
+
+Step 2: Install Ubuntu
+wsl --install --name Ubuntu
+
+Step 3: Install Java
+sudo add-apt-repository ppa:openjdk-r/ppa
+sudo apt-get update
+sudo apt-get install openjdk-8-jdk -y
+
+Verify:
+java -version
+
+
+Step 4: Set JAVA_HOME
+
+Find Java path:
+readlink -f $(which java) | sed "s:bin/java::"
+
+Open .bashrc
+nano ~/.bashrc
+
+Add:
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+export PATH=$PATH:$JAVA_HOME/bin
+
+Apply:
+source ~/.bashrc
+
+Verify:
+echo $JAVA_HOME
+
+
+Step 5: Download Hadoop
+wget https://downloads.apache.org/hadoop/common/hadoop-3.3.6/hadoop-3.3.6.tar.gz
+
+Extract:
+
+tar -xvzf hadoop-3.3.6.tar.gz
+mv hadoop-3.3.6 hadoop
+
+
+Step 6: Set Hadoop Environment Variables
+
+Open:
+nano ~/.bashrc
+
+Add:
+export HADOOP_HOME=~/hadoop
+export PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
+
+Apply:
+source ~/.bashrc
+
+
+Step 7: Configure Hadoop
+nano core-site.xml
+<configuration>
+    <property>
+        <name>fs.defaultFS</name>
+        <value>hdfs://localhost:9000</value>
+    </property>
+</configuration>
+
+
+nano hdfs-site.xml
+<configuration>
+    <property>
+        <name>dfs.replication</name>
+        <value>1</value>
+    </property>
+</configuration>
+
+
+nano mapred-site.xml
+<configuration>
+    <property>
+        <name>mapreduce.framework.name</name>
+        <value>yarn</value>
+    </property>
+</configuration>
+
+
+nano yarn-site.xml
+<configuration>
+    <property>
+        <name>yarn.nodemanager.aux-services</name>
+        <value>mapreduce_shuffle</value>
+    </property>
+</configuration>
+
+Step 8: Configure hadoop-env.sh
+
+Open:
+nano ~/hadoop/etc/hadoop/hadoop-env.sh
+
+Set:
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+
+
+Step 9: Configure SSH
+
+Install SSH:
+sudo apt install openssh-server -y
+
+Generate key:
+ssh-keygen -t rsa
+
+Authorize:
+cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+
+Start SSH:
+sudo service ssh start
+
+Test:
+ssh localhost
+
+Step 10: Format NameNode
+hdfs namenode -format
+
+
+Step 11: Start Hadoop
+start-dfs.sh
+start-yarn.sh
+
+Step 12: Verify Services
+jps
+
+
+Step 13: Access Web Interface
+HDFS:
+http://localhost:9870
+
+YARN:
+http://localhost:8088
+
+Step 14: Test HDFS
+
+Create directory:
+hdfs dfs -mkdir /test
+
+Create file:
+echo "Hello Hadoop" > file.txt
+
+Upload:
+hdfs dfs -put file.txt /test
+
+Read file:
+hdfs dfs -cat /test/file.txt
+
+Expected Output:
+Hello Hadoop
+
+
+
+Viva Questions
+
+1. What is Hadoop?
+An open-source framework for distributed storage and processing of big data.
+
+2. What are the four core components of Hadoop?
+
+HDFS
+YARN
+MapReduce
+Hadoop Common
+
+3. What is HDFS?
+A distributed file system that stores large files across multiple nodes.
+
+4. What is YARN?
+The resource manager and job scheduler of Hadoop.
+
+5. Why is SSH required?
+To allow Hadoop daemons to communicate and start services.
+
+6. What does hdfs namenode -format do?
+It initializes and formats the NameNode metadata.
+
+7. Which command shows all Hadoop daemons?
+
+jps
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

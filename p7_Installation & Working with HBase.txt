@@ -1,0 +1,191 @@
+Note: This practical is performed in Standalone Mode. Hadoop installation is not required for HBase standalone mode, although Java is required.
+
+Step 0: Open a New Terminal
+cd ~
+source ~/.bashrc
+
+Step 1: Check Java
+java -version
+
+If Java is not installed:
+sudo apt update
+sudo apt install openjdk-11-jdk -y
+
+Step 2: Check HBase
+echo $HBASE_HOME
+hbase version
+
+If you get:
+command not found
+or $HBASE_HOME is empty, continue with Step 3.
+Otherwise, skip to Step 7.
+
+Step 3: Download HBase
+wget https://archive.apache.org/dist/hbase/2.4.17/hbase-2.4.17-bin.tar.gz
+
+Step 4: Extract HBase
+tar -xvzf hbase-2.4.17-bin.tar.gz
+mv hbase-2.4.17 hbase
+
+Step 5: Configure Environment Variables
+nano ~/.bashrc
+
+Add the following lines at the bottom:
+export HBASE_HOME=$HOME/hbase
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+export PATH=$PATH:$HBASE_HOME/bin
+export PATH=$JAVA_HOME/bin:$PATH
+
+reload:
+source ~/.bashrc
+
+verify:
+echo $HBASE_HOME
+hbase version
+
+Step 6: Configure HBase
+Configure Java
+
+Open:
+
+nano ~/hbase/conf/hbase-env.sh
+
+Ensure these lines exist:
+
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+export HBASE_MANAGES_ZK=true
+
+Save and exit.
+
+Configure Standalone Mode
+Open:
+nano ~/hbase/conf/hbase-site.xml
+
+Replace the contents with:
+<configuration>
+
+    <property>
+        <name>hbase.rootdir</name>
+        <value>file://${user.home}/hbase_data</value>
+    </property>
+
+    <property>
+        <name>hbase.cluster.distributed</name>
+        <value>false</value>
+    </property>
+
+</configuration>
+
+Create DAta directory:
+mkdir -p ~/hbase_data
+
+Step 7: Start HBase
+start-hbase.sh
+
+Verify:
+
+jps
+
+Expected output:
+
+HMaster
+HRegionServer
+
+If HRegionServer is missing, check the logs before continuing.
+
+Step 8: Open HBase Shell
+hbase shell
+Expected:
+hbase(main):001:0>
+
+Step 9: Create Table
+create 'student','info'
+
+Step 10: Insert Data
+put 'student','1','info:name','Alice'
+put 'student','1','info:age','22'
+
+put 'student','2','info:name','Bob'
+put 'student','2','info:age','24'
+
+Step 11: Retrieve Data
+Display the complete table:
+scan 'student'
+
+Retrieve one row:
+get 'student','1'
+
+Step 12: Exit HBase
+exit
+
+
+
+
+
+
+Viva Questions
+
+1. What is HBase?
+HBase is a distributed, column-oriented NoSQL database built on top of Hadoop.
+
+2. What is a Column Family?
+A column family is a group of related columns stored together.
+
+3. What does put do?
+It inserts or updates data in an HBase table.
+
+4. Difference between scan and get?
+
+scan displays all rows.
+get retrieves a specific row.
+
+5. What is Row Key?
+A unique identifier for each row in an HBase table.
+
+6. Which mode is used in this practical?
+Standalone Mode (Local Mode)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
